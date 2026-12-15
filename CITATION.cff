@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite this software and the associated preprint. The upstream library is credited in UPSTREAM-CITATION.cff."
+title: "Sharp Weisfeiler-Leman Transfer for Intersection Graphs of Cliques"
+type: software
+authors:
+  - family-names: "Fan"
+    given-names: "Jiacheng"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/wanyswande/sharp-wl-transfer"
+version: "1.0.0"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Weisfeiler-Leman
+  - graph homomorphisms
+  - treewidth
+abstract: "Lean 4 formalization of the exact transfer dimension for clique intersection graphs. Includes a preprint under CC BY 4.0. The software is distributed under Apache 2.0."
+references:
+  - type: article
+    title: "Transfer of Weisfeiler-Leman equivalence under graph operations"
+    authors:
+      - family-names: "Kunisky"
+        given-names: "Dmitriy"
+      - family-names: "Sawczuk"
+        given-names: "Hamilton"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.05366v1"

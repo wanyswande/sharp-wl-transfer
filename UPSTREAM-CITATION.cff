@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "Transfer of Weisfeiler-Leman equivalence under graph operations: a Lean 4 formalization"
+type: software
+abstract: >-
+  A machine-checked Lean 4 and Mathlib formalization of the main results of
+  D. Kunisky and H. Sawczuk, Transfer of Weisfeiler-Leman equivalence under
+  graph operations (arXiv:2611.05366): the transfer parameter of the line graph
+  (Theorem 1.3) and the bounds for (r,S)-line graphs (Theorem 1.5), together
+  with Neuen's theorem that graphs of bounded treewidth form a
+  homomorphism-distinguishing closed class and the hard direction of the
+  Seymour-Thomas treewidth duality theorem. The library contains no sorry and
+  no custom axiom.
+authors:
+  - family-names: Kunisky
+    given-names: Dmitriy
+  - family-names: Sawczuk
+    given-names: Hamilton
+keywords:
+  - Lean
+  - mathlib
+  - formal verification
+  - Weisfeiler-Leman
+  - homomorphism indistinguishability
+  - treewidth
+  - line graphs
+license: Apache-2.0
+references:
+  - type: article
+    title: "Transfer of Weisfeiler-Leman equivalence under graph operations"
+    authors:
+      - family-names: Kunisky
+        given-names: Dmitriy
+      - family-names: Sawczuk
+        given-names: Hamilton
+    year: 2026
+    url: "https://arxiv.org/abs/2611.05366"
+    notes: "The paper formalized here (v1)."
+  - type: article
+    title: "Homomorphism-distinguishing closedness for graphs of bounded tree-width"
+    authors:
+      - family-names: Neuen
+        given-names: Daniel
+    year: 2023
+    url: "https://arxiv.org/abs/2304.07011"
+    notes: "Theorem 1.2 is formalized and proved here by a different route."

@@ -1,0 +1,17 @@
+Sharp Weisfeiler-Leman Transfer for Intersection Graphs of Cliques
+Jiacheng Fan, Independent Researcher, 2026
+
+This software includes Lean source files by Dmitriy Kunisky and Hamilton
+Sawczuk, copyright 2026, under the Apache License, Version 2.0.
+Source https://github.com/tkunisky/wl-transfer
+Commit 8899d72f92c8bb5c920b1dda147e8d20d5e1f10e
+
+HomIndist/ and WLTransfer/ contain 39 unmodified files, listed with
+their hashes in upstream.json. See UPSTREAM-CITATION.cff and UPSTREAM-LICENSE.
+TargetSeparation.lean adapts their separation argument to arbitrary targets.
+ContractWidth.lean uses the quotient decomposition idea in the upstream
+WLTransfer/Expansion/Quotient.lean. Retain all upstream notices.
+
+This distribution licenses the software under Apache-2.0. The text, figure,
+and LaTeX source of the paper are separately licensed under CC BY 4.0.
+See paper/LICENSE.md.

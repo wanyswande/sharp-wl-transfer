@@ -1,0 +1,430 @@
+% Compile with pdfLaTeX (twice) or Tectonic. This file is self-contained.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.12in,textheight=8.68in,top=1.15in,headheight=14pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor,tikz,fancyhdr}
+\definecolor{ink}{HTML}{173F57}
+\definecolor{teal}{HTML}{08695F}
+\definecolor{ochre}{HTML}{924115}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=ink,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Sharp Weisfeiler-Leman Transfer for Intersection Graphs of Cliques},
+  pdfauthor={Jiacheng Fan},pdfsubject={Graph homomorphisms, treewidth and Weisfeiler-Leman equivalence}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Sharp Weisfeiler--Leman transfer for intersection graphs of cliques}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.25em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=8000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\hc}{\operatorname{hom}}
+\newcommand{\op}{\Lambda_{r,S}}
+\newcommand{\ur}{U_r}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\core}{\mathcal C}
+\newcommand{\paths}{\mathcal Q}
+\newcommand{\J}{J_\star}
+\newcommand{\test}{G_\star}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}
+\def\AuthorBlock{Jiacheng Fan\\[2pt]{\normalsize Independent Researcher}}
+\newcommand{\PaperTitle}{Sharp Weisfeiler--Leman Transfer for\\[3pt]Intersection Graphs of Cliques}
+\title{\PaperTitle}
+\author{\AuthorBlock}
+\date{}
+\begin{document}
+\thispagestyle{plain}\enlargethispage{0.21in}
+\begin{center}
+  {\LARGE\bfseries \PaperTitle\par}
+  \smallskip{\large\AuthorBlock\par}
+\end{center}
+\begin{abstract}
+Form a graph on the $r$-cliques of $H$ by joining distinct cliques whose intersection size lies in a prescribed set $S$. We determine the least input dimension of Weisfeiler--Leman equivalence that guarantees output equivalence in dimension $k$.
+For $r,k\ge 2$, this dimension is $r(k+1)-1$ for every nonempty proper subset $S$ of $\{0,\ldots,r-1\}$. For $k=1$ or either trivial rule it is $r-1$.
+This attains the general upper bound of Kunisky and Sawczuk in all nontrivial cases with $k\ge2$.
+For the lower bound we construct a test graph from paths. In its homomorphism expansion we exhibit a quotient containing a clique of order $r(k+1)$. Counting vertices private to each path forces every nonzero term realizing that quotient to have weight $+1$.
+We formalize the theorem in Lean~4 using homomorphism counts from graphs of bounded treewidth.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Consider the graph whose vertices are the triangles of $H$, with two triangles adjacent when they share exactly one vertex. Suppose two input graphs are indistinguishable by the $t$-dimensional Weisfeiler--Leman test. How large must $t$ be to ensure that the resulting graphs are indistinguishable in dimension two?
+Kunisky and Sawczuk~\cite[Theorem~1.5 and subsequent discussion]{KS} placed the answer between four and eight. We prove that the answer is eight. The same threshold holds if the two triangles must share an edge.
+
+All graphs are finite, simple and undirected. Write $\hc(F,H)$ for the number of adjacency-preserving maps from $V(F)$ to $V(H)$, and $\tw(F)$ for the treewidth of $F$. For an integer $t\ge1$ we use the convention
+\begin{equation}\label{eq:equiv}
+ H_1\equiv_t H_2
+ \quad\Longleftrightarrow\quad
+ \hc(F,H_1)=\hc(F,H_2)\quad\text{for every }F\text{ with }\tw(F)\le t.
+\end{equation}
+This is the convention of \cite[Definition~1.2]{KS}, based on the homomorphism characterization of Weisfeiler--Leman equivalence~\cite{DGR,Dvo}.
+
+Fix $r\ge2$, put $\ur=\{0,\ldots,r-1\}$, and let $S\subseteq\ur$. The graph $\op(H)$ has the $r$-cliques of $H$ as vertices. Distinct cliques $P,Q$ are adjacent if and only if $|P\cap Q|\in S$. Following~\cite{KS}, let $\tau_{r,S}(k)$ be the least positive integer $t$ for which
+\begin{equation}\label{eq:transfer}
+ H_1\equiv_t H_2\quad\Longrightarrow\quad
+ \op(H_1)\equiv_k\op(H_2)
+ \qquad\text{for all }H_1,H_2 .
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+For all integers $r\ge 2$, $k\ge 1$ and all $S\subseteq\ur$,
+\[
+ \tau_{r,S}(k)=
+ \begin{cases}
+ r-1 & \text{if } k=1 \text{ or } S\in\{\varnothing,\ur\},\\
+ r(k+1)-1 & \text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+
+For $k\ge2$ the theorem gives $\tau_{r,\{r-1\}}(k)=r(k+1)-1$. In particular, the triangle graph, where triangles are adjacent along an edge, has transfer dimension $3k+2$. At $r=2$ and $S=\{1\}$ the formula recovers the ordinary line graph result of~\cite[Theorem~1.3]{KS}.
+
+\paragraph{Prior bounds.}
+Kunisky and Sawczuk proved the value for $k=1$ and the general bounds
+$r-1\le\tau_{r,S}(k)\le r(k+1)-1$. They attained the upper bound for $k\ge r$ when $1\in S$ and $0\notin S$. For $2\le k<r$ they obtained a lower bound of $2r-2$ under an additional sign condition in this regime~\cite[Theorem~1.5]{KS}. Their construction uses an auxiliary clique meeting $r$ different parts once each. A bag in the corresponding decomposition contains this clique and the $r$ parts it meets~\cite[Definition~5.10 and Lemma~5.12]{KS}. Our construction joins just two parts at a time. Each new bag can then have size three, independently of $r$.
+
+\paragraph{Why paths suffice.}
+Expand a homomorphism count into $\op(H)$ by replacing each test vertex with $r$ positions and identifying some positions across each test edge. Different choices can give isomorphic quotients with opposite coefficients. To establish the lower bound we need one quotient that contains a clique of order $r(k+1)$ and retains a nonzero coefficient after all isomorphic terms are combined.
+
+After taking complements if necessary, let $s=\min S>0$. A nonzero term identifies at least $s$ positions per edge. Along a path one can therefore introduce at most $d=r-s$ new vertices at each step. Connecting disjoint blocks of size $r$ takes at least $L=\lceil r/d\rceil$ steps. A path of this length has room for $\Delta=Ld-r$ vertices outside its two end blocks. We introduce exactly $\Delta$ private vertices on every path. The key point is that an arbitrary realization of the same quotient must also use all of them, even though the quotient comes with no record of its end blocks. This forces every matching size to be exactly $s$.
+
+\section{The expansion and its coefficients}\label{sec:expansion}
+
+A tree decomposition of a graph $F$ is a tree of bags of vertices covering all vertices and edges, with the bags containing each vertex forming a connected subtree. Its width is the largest bag size minus one, and $\tw(F)$ is the minimum width. In particular $\tw(K_a)=a-1$ for $a\ge1$, since the subtrees of a clique meet pairwise and hence have a common node by the Helly property for subtrees of a tree.
+
+\subsection{A criterion for a lower bound}\label{sec:criterion}
+
+We use the following consequence of the homomorphism-distinguishing closedness theorem of Neuen~\cite{Neuen} and the linear combination lemma of Seppelt~\cite[Lemma~6]{Sep}. It appears in this form in \cite[Theorem~2.7]{KS}.
+
+\begin{lemma}\label{lem:invariance}
+Let $t\ge1$ and let $\mathcal F$ be a finite family of pairwise nonisomorphic graphs. If
+\[
+ f(H)=\sum_{J\in\mathcal F} c_J\hc(J,H)
+\]
+is constant on every $\equiv_t$-class, then $\tw(J)\le t$ whenever $c_J\ne0$.
+\end{lemma}
+
+\begin{proof}
+We recall the reduction to Neuen's theorem to make clear why grouping by isomorphism matters. The categorical product $X\times Z$ has vertex set $V(X)\times V(Z)$ and adjacency in both coordinates. Thus $\hc(J,X\times Z)=\hc(J,X)\hc(J,Z)$. If $X\equiv_t Y$, then $X\times Z\equiv_t Y\times Z$ for every $Z$, so
+\[
+ 0=\sum_{J\in\mathcal F}c_J\bigl(\hc(J,X)-\hc(J,Y)\bigr)\hc(J,Z).
+\]
+The functions $\hc(J,\cdot)$ for distinct isomorphism types are linearly independent. Here is a finite matrix proof. Index rows and columns by all graphs up to isomorphism on at most $\max_{J\in\mathcal F}|V(J)|$ vertices, omitting the vacuous case $\mathcal F=\varnothing$. Order them by vertex count and then edge count. Factoring each homomorphism through its image gives
+\[
+ \hc(F,Z)=\sum_I
+ \frac{\operatorname{sur}(F,I)\operatorname{inj}(I,Z)}{|\operatorname{Aut}(I)|},
+\]
+where $\operatorname{sur}$ counts homomorphisms onto both vertices and edges, and $\operatorname{inj}$ counts vertex-injective homomorphisms. The image has precisely the edges used by the map. Each choice of isomorphism from the image to $I$ gives one factorization. By the chosen ordering the two count matrices are lower and upper triangular, respectively, with nonzero diagonal. This gives independence.
+
+Consequently $c_J\ne0$ forces $\hc(J,X)=\hc(J,Y)$ for every $X\equiv_t Y$. Neuen's theorem now gives $\tw(J)\le t$.
+\end{proof}
+
+\subsection{The matching expansion}\label{sec:matching}
+
+The next identity is the partial matching form of the expansion in \cite[Sections~3 and~5]{KS}. We give the counting argument, including the normalization. Extend the indicator of $S$ to $\{0,\ldots,r\}$ by setting $\ind_S(r)=0$, and put
+\begin{equation}\label{eq:alpha}
+ \alpha_m=\sum_{\substack{i\in S\\ i\le m}}(-1)^{m-i}\binom mi
+ \qquad(0\le m\le r).
+\end{equation}
+Binomial inversion gives $\ind_S(j)=\sum_{m=0}^j\binom jm\alpha_m$ for $0\le j\le r$.
+
+Given a test graph $G$, place a block of $r$ numbered positions at each vertex. An \emph{assignment} $g$ chooses, independently on each edge $e=xy$, a partial matching $g(e)$ between the blocks at $x$ and $y$. The empty matching is allowed. Write $m_e=|g(e)|$. Take the equivalence relation generated by all matched pairs. An assignment is \emph{valid} if no class contains two positions of the same block. For a valid assignment, let $J_g$ have these classes as vertices, with two distinct classes adjacent when they occur in a common block. Define
+\begin{equation}\label{eq:beta}
+ w(g)=\prod_{e\in E(G)}\alpha_{m_e},
+ \qquad
+ \beta(G,J)=\sum_{\substack{g\ \mathrm{valid}\\J_g\simeq J}} w(g).
+\end{equation}
+The parameters $r,S$ are held fixed. Each assignment occurs once in this sum, regardless of the number of isomorphisms to $J$.
+
+\begin{lemma}\label{lem:expansion}
+For all $G,H$,
+\begin{equation}\label{eq:expand}
+ (r!)^{|V(G)|}\hc(G,\op(H))
+   =\sum_{[J]}\beta(G,J)\hc(J,H),
+\end{equation}
+where the sum ranges over isomorphism types realized by valid assignments.
+\end{lemma}
+
+\begin{proof}
+At each vertex of $G$ choose an ordered $r$-clique of $H$. For an edge $xy$ suppose the two cliques intersect in $j$ vertices. The pairs of positions carrying equal vertices form a matching of size $j$, since each ordered clique has distinct entries. There are $\binom jm$ submatchings of size $m$. Summing their weights over all sizes gives $\ind_S(j)$, which vanishes for equal cliques since $r\notin S$.
+
+Multiply the edge identities and sum over the ordered cliques. Each homomorphism into $\op(H)$ has $(r!)^{|V(G)|}$ orderings. Reverse the order of summation. Fix an assignment and enforce equality on its matched pairs. Invalid assignments admit no such ordering. For a valid assignment the remaining choices correspond bijectively to homomorphisms $J_g\to H$. Indeed, classes in a common block must map to pairwise adjacent vertices, and no condition forbids further coincidences between nonadjacent classes. Grouping by isomorphism gives~\eqref{eq:expand}.
+\end{proof}
+
+\begin{corollary}\label{cor:obstruction}
+If $\tw(G)\le k$ and $\beta(G,J)\ne0$ for some $J$ with $\tw(J)>t\ge1$, then there exist $H_1\equiv_t H_2$ with $\op(H_1)\not\equiv_k\op(H_2)$.
+\end{corollary}
+\begin{proof}
+If~\eqref{eq:transfer} held, the left side of~\eqref{eq:expand} would be constant on every $\equiv_t$-class. Lemma~\ref{lem:invariance} applied to the right side gives a contradiction.
+\end{proof}
+
+\subsection{General bounds and the boundary cases}\label{sec:bounds}
+
+For completeness we derive the bounds of \cite[Theorem~1.5(1)]{KS} directly from the expansion. The argument also explains the different threshold at $k=1$.
+
+\begin{proposition}\label{prop:bounds}
+For every $S\subseteq\ur$ and $k\ge1$,
+\[
+ r-1\le\tau_{r,S}(k)\le r(k+1)-1 .
+\]
+The lower endpoint is attained if $k=1$ or $S\in\{\varnothing,\ur\}$.
+\end{proposition}
+
+\begin{proof}
+The number of output vertices is $\hc(K_r,H)/r!$, which is tested by $K_1$ in the output. Any sufficient input dimension $t$ therefore makes $\hc(K_r,\cdot)$ invariant on $\equiv_t$-classes. Lemma~\ref{lem:invariance} forces $t\ge r-1$. When $S=\varnothing$ or $S=\ur$, the output is edgeless or complete and its order determines it up to isomorphism.
+
+Now fix $G$ of treewidth at most $k$ and a valid assignment $g$. Denote by $B_x$ the set of classes in the block at $x$. For any class $z$ the set $\{x:z\in B_x\}$ is connected in $G$, since positions in a class are joined by sequences of matched pairs. Replace each bag $D$ of a width-$k$ decomposition of $G$ by
+$\bigcup_{x\in D}B_x$. Every quotient edge is covered. The bags containing $z$ form a union of subtrees indexed by a connected set of vertices of $G$, and subtrees at adjacent vertices meet. Thus the union is connected. The new bags have size at most $r(k+1)$, so every term on the right of~\eqref{eq:expand} is determined by $\equiv_{r(k+1)-1}$.
+
+When $k=1$, the test graph is a forest. Use the blocks $B_x$ themselves as bags indexed by this forest. Connect its components into a tree arbitrarily. The same connectedness argument gives width at most $r-1$. The empty test has constant count one. Equation~\eqref{eq:expand} gives the claimed transfer in each case.
+\end{proof}
+
+\section{A first example with triangles}\label{sec:example}
+
+We first illustrate the lower bound with $r=3$, $S=\{1\}$ and $k=2$. In this case $(\alpha_0,\alpha_1,\alpha_2,\alpha_3)=(0,1,-2,3)$. A single positive assignment need not, by itself, yield a nonzero sum in~\eqref{eq:beta}.
+
+Take three vertices called \emph{terminals}. Between each pair insert nine paths of length two, all with distinct internal vertices. The resulting test graph has $30$ vertices and $54$ edges. One bag holds the three terminals. For each path attach a leaf bag containing its two ends and its internal vertex. This is a decomposition of width two.
+
+Give the three terminal blocks nine distinct labels in total. Between a fixed pair of terminals, index the nine paths by the nine ways of choosing one label from each end. In the middle block of each path place the two chosen labels and one fresh label private to the path. Match equal labels between consecutive blocks. Each matching has size one, and all occurrences of each label are connected. The resulting quotient has a clique on the nine terminal labels and $27$ private vertices, each adjacent to its two chosen labels.
+
+Consider any valid assignment of nonzero weight giving an isomorphic quotient. A class missing the terminals occurs in a single middle block, so its closed neighborhood has at most three vertices. Each of the nine clique vertices has at least nine vertices in its closed neighborhood. They must therefore occupy all nine terminal positions, one each. In particular, the two ends of each path have disjoint label sets.
+
+Since $\alpha_0=0$, the middle block must share at least one label with each end. This leaves at most one position for a private vertex. The $27$ middle blocks must accommodate all $27$ private vertices, so each has exactly one. Each edge consequently carries exactly one matched pair. Every nonzero summand has weight $+1$, and the displayed construction supplies at least one. The quotient has treewidth at least eight, so Corollary~\ref{cor:obstruction} applies with $t=7$. Proposition~\ref{prop:bounds} gives the matching upper bound.
+
+The $30$-vertex test and $36$-vertex quotient certify existence of the separating pair $H_1,H_2$ in Corollary~\ref{cor:obstruction}. The argument does not construct that pair explicitly.
+
+\section{Paths with prescribed intersections}\label{sec:paths}
+
+Throughout this section and Section~\ref{sec:noncancel}, assume $k\ge2$ and $\varnothing\ne S\subseteq\{1,\ldots,r-1\}$. Set
+\begin{equation}\label{eq:parameters}
+ s=\min S,\qquad d=r-s,\qquad L=\left\lceil\frac r d\right\rceil,
+ \qquad \Delta=Ld-r .
+\end{equation}
+We have $1\le s<r$, $L\ge2$, $0\le\Delta<d$ and $(L-1)d=s+\Delta$. We will use only the identities
+\begin{equation}\label{eq:min}
+ \alpha_m=0\quad(0\le m<s),\qquad \alpha_s=1,
+\end{equation}
+which follow from~\eqref{eq:alpha}.
+
+\subsection{The test graph}
+
+Start with $k+1$ terminals $P_0,\ldots,P_k$. For each index
+\[
+ q=(a,b,u,v)\in\paths
+ =\{(a,b,u,v):0\le a<b\le k,\ u,v\in\mathbb Z/r\mathbb Z\},
+\]
+insert a path $x_0=P_a,x_1,\ldots,x_L=P_b$ of length $L$. The internal vertices are distinct for all paths. Write $\test$ for the resulting graph and $Q=|\paths|=\binom{k+1}{2}r^2$.
+The graph is simple because $L\ge2$. Its order is $k+1+Q(L-1)$. For $s=1$ we have $L=2$ and $\Delta=r-2$, as in Section~\ref{sec:example} when $r=3$. At the other extreme, $s=r-1$ gives $L=r$ and $\Delta=0$.
+
+\begin{samepage}
+\begin{lemma}\label{lem:pathwidth}
+We have $\tw(\test)\le k$.
+\end{lemma}
+\begin{proof}
+Use a central bag containing all $k+1$ terminals. For each path attach a chain of bags, beginning at the central bag and proceeding in order through
+\[
+ D_i=\{P_b,x_{i-1},x_i\},\qquad 1\le i\le L-1.
+\]
+The first bag covers the initial edge and the last bag covers the final edge. The internal vertices each occur in one bag or in two consecutive bags. Along a chain, a terminal occurs either throughout, only in the first bag, or nowhere. This gives connected occurrence sets and maximum bag size $\max\{k+1,3\}=k+1$.
+\end{proof}
+
+\end{samepage}
+\subsection{An assignment of weight one}\label{sec:assignment}
+
+Use the core labels
+$\core=\{(a,i):0\le a\le k,\ i\in\mathbb Z/r\mathbb Z\}$
+and a disjoint ordered list of $\Delta$ private labels for each path. Place the labels $(a,i)$ at $P_a$. For a path $q=(a,b,u,v)$ write $A(j)$ for the first $j$ labels at $P_a$ in cyclic order starting at $(a,u)$, and $B(j)$ for the analogous set at $P_b$ starting at $(b,v)$. Let $D(j)$ consist of the first $j$ private labels of $q$. Each of these sets is empty at $j=0$.
+
+For $1\le i<L$, set $c_i=(L-i)d$ and give the block at $x_i$ the label set
+\begin{equation}\label{eq:recipe}
+ A\bigl(\min\{s,c_i\}\bigr)
+ \ \cup\ D\bigl(\max\{0,c_i-s\}\bigr)
+ \ \cup\ B(r-c_i).
+\end{equation}
+Indeed $c_1=s+\Delta<r$, $c_{L-1}=d$, and $c_i<s$ for every internal index $i\ge2$. Thus all private labels occur in the first internal block and only there. Number the positions within each block arbitrarily and match all common labels on consecutive blocks, as in Figure~\ref{fig:path}.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1.58cm,y=0.46cm,inner sep=0pt,outer sep=0pt,
+    labelbox/.style={draw=#1,fill=#1!5,rounded corners=1.6pt,minimum width=1.06cm,
+                     minimum height=0.343cm,text=#1,font=\small},
+    wire/.style={draw=#1,line width=0.63pt}]
+  \foreach \i/\lab in {0/P_a,1/x_1,2/x_2,3/P_b}
+    \node[font=\small] at (\i,0.95) {$\lab$};
+  \foreach \j in {1,...,7}{
+    \node[labelbox=ink] (a\j) at (0,1-\j) {$a_{\j}$};
+    \node[labelbox=teal] (b\j) at (3,1-\j) {$b_{\j}$};
+  }
+  \foreach \j in {1,...,4}{
+    \node[labelbox=ink] (c\j) at (1,1-\j) {$a_{\j}$};
+    \draw[wire=ink] (a\j.east)--(c\j.west);
+    \node[labelbox=teal] (f\j) at (2,-2-\j) {$b_{\j}$};
+    \draw[wire=teal] (f\j.east)--(b\j.west);
+  }
+  \foreach \j in {1,...,3}{
+    \node[labelbox=ink] (d\j) at (2,1-\j) {$a_{\j}$};
+    \draw[wire=ink] (c\j.east)--(d\j.west);
+  }
+  \foreach \j in {1,2}
+    \node[labelbox=ochre] at (1,-3-\j) {$p_{\j}$};
+  \node[labelbox=teal] (e) at (1,-6) {$b_1$};
+  \draw[wire=teal] (e.east)--(f1.west);
+  \node[anchor=west,text=ink,font=\small] at (3.82,-0.6) {$r=7,\quad s=4$};
+  \node[anchor=west,font=\small] at (3.82,-2.1) {$d=3,\quad L=3$};
+  \node[anchor=west,text=ochre,font=\small] at (3.82,-3.6) {$\Delta=2$};
+  \node[anchor=west,font=\small] at (3.82,-5.1) {Four matches per step};
+\end{tikzpicture}
+\caption{The two cyclic orders start at $a_1$ and $b_1$. Lines join matched positions. The first step introduces $p_1,p_2,b_1$. Each later step introduces three more labels from the right terminal.}
+\label{fig:path}
+\end{figure}
+
+\begin{lemma}\label{lem:canonical}
+The assignment just defined is valid and has weight one. Its quotient $\J$ has $r(k+1)+Q\Delta$ vertices and contains a clique on $\core$.
+\end{lemma}
+\begin{proof}
+The overlaps across the first and last edges are respectively $s$ and $r-d=s$. Between consecutive internal blocks, the left sets decrease, the right sets increase, and the second block has no private labels. The overlap is $c_{i+1}+(r-c_i)=r-d=s$. Thus~\eqref{eq:min} gives weight one. On each path, a terminal label occurs either nowhere or in an interval touching its terminal. These intervals meet at that terminal. Each private label occurs once. Hence every label forms a single class and no block contains a repetition.
+
+Two core labels at the same terminal are adjacent. For $a<b$, the labels $(a,u)$ and $(b,v)$ occur together in the first internal block of the path indexed by $(a,b,u,v)$, because $s\ge1$ and $r-c_1=d-\Delta>0$. This covers all remaining pairs in $\core$.
+\end{proof}
+
+\section{Why the coefficient survives}\label{sec:noncancel}
+
+Fix an arbitrary valid assignment $g$ on $\test$ with $w(g)\ne0$ and $J_g\simeq\J$. Choose any such isomorphism and use it to label the classes of $g$ by the vertices of $\J$. Write $B_x$ for the $r$ labels at a vertex $x$ of $\test$. We do not assume that these blocks agree with the ones in~\eqref{eq:recipe}. For every edge $e=xy$,
+\begin{equation}\label{eq:step}
+ m_e\ge s,\qquad |B_y\setminus B_x|\le r-m_e\le d.
+\end{equation}
+The first inequality follows from~\eqref{eq:min}. For the second, every matched pair gives a common label, and validity makes these labels distinct. Other common labels can arise from identifications elsewhere.
+
+\begin{lemma}\label{lem:terminal}
+The terminal blocks of $g$ partition $\core$.
+\end{lemma}
+\begin{proof}
+A quotient class avoiding all terminals is confined to the internal vertices of one path. This follows from connectedness of its occurrence set in $\test$, since deleting the terminals leaves disjoint path interiors. Every neighbor of the class shares a block with it. Hence the entire closed neighborhood of the class lies in the union of the internal blocks of this path. By~\eqref{eq:step} the union has size at most
+\[
+ r+(L-2)d<2r ,
+\]
+where $(L-1)d<r$ by the choice of $L$. Every member of $\core$ has closed neighborhood of size at least $r(k+1)$ by Lemma~\ref{lem:canonical}. All members of $\core$ must therefore occur at terminals. The total number of terminal positions is exactly $r(k+1)$, so each such label occurs there exactly once.
+\end{proof}
+
+\begin{proposition}\label{prop:positive}
+Every nonzero summand of $\beta(\test,\J)$ equals one, so $\beta(\test,\J)\ge1$.
+\end{proposition}
+\begin{proof}
+For a path $q$ let $T_q=\bigcup_{i=0}^L B_{x_i}$. Its ends contain $2r$ distinct core labels by Lemma~\ref{lem:terminal}. Counting labels from one end to the other using~\eqref{eq:step} gives
+\begin{align}
+ |T_q\setminus\core|
+ &\le |T_q|-2r \notag\\
+ &\le \sum_{e\in E(q)}(r-m_e)-r
+  =\Delta-\sum_{e\in E(q)}(m_e-s).\label{eq:capacity}
+\end{align}
+The quotient contains exactly $Q\Delta$ labels outside the core. Each must occur on at least one path. The paths partition the edges, and so
+\begin{equation}\label{eq:saturation}
+ Q\Delta
+ \ \le\ \sum_{q\in\paths}|T_q\setminus\core|
+ \ \le\ Q\Delta-\sum_{e\in E(\test)}(m_e-s)
+ \ \le\ Q\Delta .
+\end{equation}
+All summands $m_e-s$ are nonnegative, forcing $m_e=s$ on every edge. This argument also works for $\Delta=0$. Thus $w(g)=1$ by~\eqref{eq:min}, and Lemma~\ref{lem:canonical} provides at least one such assignment.
+\end{proof}
+
+\begin{corollary}\label{cor:positive}
+If $k\ge2$ and $\varnothing\ne S\subseteq\{1,\ldots,r-1\}$, then $\tau_{r,S}(k)=r(k+1)-1$.
+\end{corollary}
+\begin{proof}
+The test has treewidth at most $k$ by Lemma~\ref{lem:pathwidth}, and $\tw(\J)\ge r(k+1)-1$ by Lemma~\ref{lem:canonical}. Apply Corollary~\ref{cor:obstruction} at $t=r(k+1)-2$ using Proposition~\ref{prop:positive}. The same separating pair rules out every smaller positive dimension by~\eqref{eq:equiv}. Proposition~\ref{prop:bounds} supplies the upper bound.
+\end{proof}
+
+\section{Complementary rules}\label{sec:complement}
+
+We now remove the restriction $0\notin S$. For a graph $H$ let $\overline H$ denote its simple complement.
+
+\begin{lemma}\label{lem:complement}
+For $k\ge1$, $X\equiv_k Y$ if and only if $\overline X\equiv_k\overline Y$.
+\end{lemma}
+\begin{proof}
+Let $F$ have treewidth at most $k$ and let $A_H$ be the adjacency indicator of $H$. In the expression
+\[
+ \hc(F,\overline H)=
+ \sum_{f:V(F)\to V(H)}
+ \prod_{xy\in E(F)}
+ \bigl(1-\ind[f(x)=f(y)]-A_H(f(x),f(y))\bigr),
+\]
+expand the product. Each term specifies disjoint sets $D,R\subseteq E(F)$ on which the equality and adjacency factors were selected, respectively. Contract the components of $(V(F),D)$, keep the edges in $R$, and discard all other edges. If a retained edge becomes a loop, this term is zero. Otherwise merge parallel edges and keep isolated vertices. The term contributes $(-1)^{|D|+|R|}\hc(F_{D,R},H)$ for the resulting simple graph $F_{D,R}$.
+
+This graph is a minor of $F$. Projecting each bag to its set of contracted vertices gives a tree decomposition of no greater width, since each contracted component is connected. Thus every surviving count is determined by the $\equiv_k$-class of $H$. This proves one direction, and complementing twice proves the other.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:bounds} settles $k=1$ and the two trivial rules. Suppose $k\ge2$ and $\varnothing\subsetneq S\subsetneq\ur$. If $0\notin S$, apply Corollary~\ref{cor:positive}. Otherwise $\ur\setminus S$ is nonempty and excludes zero. Distinct $r$-cliques intersect in fewer than $r$ vertices, so
+\[
+ \Lambda_{r,\ur\setminus S}(H)=\overline{\op(H)} .
+\]
+By Lemma~\ref{lem:complement} the two rules have the same sufficient input dimensions. Applying Corollary~\ref{cor:positive} to $\ur\setminus S$ completes the proof.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean~4 theorem \texttt{WLCert.sharp\_rs\_transfer} in \texttt{Dichotomy.lean} states Theorem~\ref{thm:main} as a least-element assertion over positive input dimensions. The graphs range over all finite orders, including zero. The formal statement uses the definitions of $\equiv_t$ and $\op$ from the library of Kunisky and Sawczuk~\cite{KSLean}. In particular, it uses~\eqref{eq:equiv} directly. The equivalence with a tuple refinement algorithm is external to this formalization.
+
+\paragraph{Connection to the expansion.}
+The Lean development uses the bounds and expansion from~\cite{KSLean}. The library indexes the expansion by arbitrary sets of position pairs. Two pairs sharing exactly one position would identify two distinct positions of a block, creating a loop. Every loopless term therefore comes from a unique assignment of partial matchings. The formal proof transports the coefficient sum through this correspondence. It then proves that every nonzero realization of the selected isomorphism type has positive weight, including when $\Delta>0$ and the quotient has vertices outside the large clique.
+
+\paragraph{Separation.}
+The formal separation argument uses multiplicativity under the categorical product and independence of distinct multiplicative functions. The following argument distinguishes the functions. Suppose $\hc(F,Z)=\hc(J,Z)$ for every $Z$. Group maps into $Z$ by their exact image vertex set. Induction on $|V(Z)|$, subtracting the contributions of all proper subsets, gives equality of the vertex-surjective counts. Taking $Z=J$ gives a surjective homomorphism $f:F\to J$. Precomposition with $f$ injects the homomorphisms $J\to F$ into the endomorphisms of $F$. Their cardinalities agree, so the identity factors through $f$. The resulting left inverse is also a right inverse by surjectivity. This supplies the required isomorphism for arbitrary quotient graphs.
+
+\paragraph{Checks.}
+A second specification counts adjacency-preserving functions directly and defines cliques by their cardinality and pairwise adjacency. Lean verifies equality of the counts and an isomorphism of the output graphs. It then shows that~\eqref{eq:transfer} holds exactly for $t\ge\tau_{r,S}(k)$ and that separating input pairs exist below the threshold. These checks reuse the proof of Theorem~\ref{thm:main}. The project was rebuilt with Lean~4.33.1. The dependency closure of the main declaration and the two restatements was exported with \href{https://github.com/leanprover/lean4export/tree/15f6055e299ad5b89345e533cc2192f4cc00f659}{\texttt{lean4export}} and checked with \href{https://github.com/robsimmons/nanoda_lib/tree/68d5ca9db226849b41a6fff59d796ff19d0a8840}{\texttt{NanoDa}}, an independently implemented type checker. The export used only propositional extensionality, classical choice and quotient soundness as axioms.
+
+\paragraph{Artifacts and licensing.}
+The \href{https://github.com/wanyswande/sharp-wl-transfer}{companion repository} contains the proof and checking scripts under the \href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0 license}. See \texttt{WLTransferUniversal.lean} for the construction and \texttt{ReviewSolution.lean} for the specification comparison. This manuscript is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\paragraph{Use of generative AI.}
+Generative AI tools, including OpenAI Codex, contributed to the search for the construction, the mathematical arguments, the Lean formalization, the verification scripts and the writing of this manuscript.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{3pt}
+\small
+
+\bibitem{DGR}
+H. Dell, M. Grohe, and G. Rattan.
+Lov\'asz meets Weisfeiler and Leman.
+In \emph{ICALP 2018}, LIPIcs 107, 40:1--40:14, 2018.
+\doi{10.4230/LIPIcs.ICALP.2018.40}.
+
+\bibitem{Dvo}
+Z. Dvo\v{r}\'ak.
+On recognizing graphs by numbers of homomorphisms.
+\emph{Journal of Graph Theory} 64(4), 330--342, 2010.
+\doi{10.1002/jgt.20461}.
+
+\bibitem{KS}
+D. Kunisky and H. Sawczuk.
+Transfer of Weisfeiler--Leman equivalence under graph operations.
+\arxiv{2611.05366v1}, 2026.
+
+\bibitem{KSLean}
+D. Kunisky and H. Sawczuk.
+\emph{Transfer of Weisfeiler--Leman equivalence under graph operations:
+a Lean 4 formalization}.
+\href{https://github.com/tkunisky/wl-transfer/tree/8899d72f92c8bb5c920b1dda147e8d20d5e1f10e}{\texttt{github.com/tkunisky/wl-transfer}}, revision \texttt{8899d72f92c8}, 2026.
+
+\bibitem{Neuen}
+D. Neuen.
+Homomorphism-distinguishing closedness for graphs of bounded tree-width.
+In \emph{STACS 2024}, LIPIcs 289, 53:1--53:12, 2024.
+\doi{10.4230/LIPIcs.STACS.2024.53}.
+
+\bibitem{Sep}
+T. Seppelt.
+Logical equivalences, homomorphism indistinguishability, and forbidden minors.
+\arxiv{2302.11290v4}, 2024.
+
+\end{thebibliography}
+\end{document}

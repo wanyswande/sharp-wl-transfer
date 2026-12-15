@@ -1,0 +1,20 @@
+{
+  "title": "Sharp Weisfeiler-Leman Transfer for Intersection Graphs of Cliques",
+  "creators": [
+    {
+      "name": "Fan, Jiacheng",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "version": "1.0.0",
+  "upload_type": "software",
+  "license": "apache-2.0",
+  "access_right": "open",
+  "keywords": [
+    "Lean 4",
+    "Weisfeiler-Leman",
+    "graph homomorphisms",
+    "treewidth"
+  ],
+  "description": "<p>Lean 4 formalization and accompanying preprint on the exact transfer dimension for graphs of r-cliques with a prescribed set of allowed intersection sizes. For every nonempty proper intersection rule and output dimension k at least two, the least sufficient input dimension is r(k+1)-1. The formal statement uses homomorphism counts from graphs of bounded treewidth.</p><p>Software license: Apache 2.0. The manuscript, LaTeX source, and figure under paper/ are licensed separately under CC BY 4.0. The distribution incorporates work by Dmitriy Kunisky and Hamilton Sawczuk from tkunisky/wl-transfer. See NOTICE and UPSTREAM-CITATION.cff. Generative AI assisted the research, formalization and writing.</p>"
+}

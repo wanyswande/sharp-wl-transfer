@@ -1,0 +1,61 @@
+name = "sharp_wl"
+version = "0.1.0"
+defaultTargets = ["Audit"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "HomIndist"
+globs = ["HomIndist.+"]
+
+[[lean_lib]]
+name = "WLTransfer"
+globs = ["WLTransfer.+"]
+
+[[lean_lib]]
+name = "WLTransferProof"
+
+[[lean_lib]]
+name = "WLTransferPath"
+
+[[lean_lib]]
+name = "WLTransferUniversal"
+
+[[lean_lib]]
+name = "AssignmentTransport"
+
+[[lean_lib]]
+name = "WidthTransport"
+
+[[lean_lib]]
+name = "RightProfile"
+
+[[lean_lib]]
+name = "SharpTransfer"
+
+[[lean_lib]]
+name = "TargetSeparation"
+
+[[lean_lib]]
+name = "PositiveTransfer"
+
+[[lean_lib]]
+name = "ContractWidth"
+
+[[lean_lib]]
+name = "ComplementTransfer"
+
+[[lean_lib]]
+name = "Dichotomy"
+
+[[lean_lib]]
+name = "Audit"
+
+[[lean_lib]]
+name = "IndependentSpec"
+
+[[lean_lib]]
+name = "ReviewSolution"
